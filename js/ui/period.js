@@ -1,8 +1,9 @@
 // Таблетка периода: стрелки листают, нажатие на название открывает выбор вида периода.
+// Если период пролистан прочь от сегодня, справа появляется кнопка возврата к текущему.
 import { h, toast } from './dom.js';
 import { icon } from '../icons.js';
 import { openSheet, pickSheet } from './sheet.js';
-import { PERIOD_KINDS, canShift, periodLabel, rangeText, resolvePeriod, shiftPeriod, txBounds } from '../period.js';
+import { PERIOD_KINDS, backToToday, canShift, isAwayFromToday, periodLabel, rangeText, resolvePeriod, shiftPeriod, txBounds } from '../period.js';
 
 /** Отрезок дней для выбранного в приложении периода. */
 export function currentPeriod(state, txs, today) {
@@ -60,9 +61,17 @@ export function periodControl(ctx, period, today) {
     else setPeriod(ctx, { kind: picked.value, anchor: today });
   }
 
-  return h('div', { class: 'period' },
+  const away = isAwayFromToday(state.period, today);
+  const pill = h('div', { class: 'period' },
     h('button', { type: 'button', 'aria-label': 'Предыдущий период', disabled: !stepped, onClick: () => shift(-1) }, icon('chevron-left', 18)),
     h('button', { type: 'button', class: 'period-title', 'aria-label': `Период: ${periodLabel(period, today)}. Изменить`, onClick: pick },
       periodLabel(period, today)),
     h('button', { type: 'button', 'aria-label': 'Следующий период', disabled: !stepped, onClick: () => shift(1) }, icon('chevron-right', 18)));
+  if (!away) return pill;
+  const now = resolvePeriod(backToToday(state.period, today), today);
+  return h('div', { class: 'period-group' }, pill,
+    h('button', {
+      type: 'button', class: 'period-now', 'aria-label': `Вернуться: ${periodLabel(now, today)}`,
+      onClick: () => { state.period = backToToday(state.period, today); ctx.render(); },
+    }, icon('undo', 20)));
 }

@@ -63,6 +63,19 @@ export function resolvePeriod(spec, today, bounds = null) {
   }
 }
 
+/**
+ * Пролистан ли период стрелками прочь от сегодняшнего дня: тогда показывается кнопка возврата.
+ * Для периодов без шага (последние N дней, всё время, свой) — всегда false.
+ */
+export function isAwayFromToday(spec, today) {
+  if (!canShift(spec)) return false;
+  const { from, to } = resolvePeriod(spec, today);
+  return today < from || today > to;
+}
+
+/** Тот же вид периода, но с сегодняшним днём. */
+export const backToToday = (spec, today) => ({ ...spec, anchor: today });
+
 /** Сдвигает период на шаг назад или вперёд. Периоды без шага возвращаются как есть. */
 export function shiftPeriod(spec, delta, today) {
   const anchor = spec.anchor ?? today;

@@ -1024,7 +1024,7 @@ svg.icon { display: block; flex: none; }
 .screen-head h1 { display: flex; flex-direction: column; }
 .head-sub { color: var(--text-2); font-size: 13px; font-weight: 400; }
 
-.analytics-controls { flex-wrap: nowrap; }
+.analytics-controls { flex-wrap: wrap; row-gap: 8px; }
 .analytics-controls .seg button { min-width: 44px; padding: 0 12px; }
 .analytics-controls .period-title { min-width: 0; padding: 0 2px; }
 .adjust-row { align-items: stretch; }
@@ -1147,3 +1147,11 @@ svg.icon { display: block; flex: none; }
 .chip-icon.on { background: var(--text); color: #000000; }
 .sheet-search { margin-bottom: 8px; }
 .sheet-group { margin: 10px 4px 2px; color: var(--text-2); font-size: 13px; font-weight: 500; }
+
+/* Возврат к текущему периоду: круглая кнопка рядом с таблеткой, пока период пролистан */
+.period-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.period-now {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tap); height: var(--tap); border-radius: 50%;
+  background: var(--card); color: var(--text);
+}

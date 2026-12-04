@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  rangeOf, resolvePeriod, shiftPeriod, periodLabel, rangeText, txBounds, spanDays, canShift, addDays, diffDays,
+  rangeOf, resolvePeriod, shiftPeriod, isAwayFromToday, backToToday, periodLabel, rangeText, txBounds, spanDays, canShift, addDays, diffDays,
 } from '../js/period.js';
 import { monthSummary, groupByDay } from '../js/selectors.js';
 import {
@@ -146,4 +146,19 @@ test('запас: на сколько месяцев хватит денег', (
   assert.equal(fundCoverage(1800000, 300000, 30), 6);
   assert.equal(fundCoverage(-5000, 300000, 30), 0);
   assert.equal(fundCoverage(1000, 0, 30), null);
+});
+
+test('isAwayFromToday: кнопка возврата только у пролистанных периодов', () => {
+  for (const kind of ['day', 'week', 'biweek', 'month', 'year']) {
+    const spec = { kind, anchor: TODAY };
+    assert.equal(isAwayFromToday(spec, TODAY), false, kind);
+    assert.equal(isAwayFromToday(shiftPeriod(spec, -3, TODAY), TODAY), true, kind);
+    assert.equal(isAwayFromToday(shiftPeriod(spec, 1, TODAY), TODAY), true, kind);
+    assert.deepEqual(backToToday(shiftPeriod(spec, -3, TODAY), TODAY), spec, kind);
+  }
+  // Другой день той же недели — та же неделя, кнопка не нужна.
+  assert.equal(isAwayFromToday({ kind: 'week', anchor: '2026-11-20' }, TODAY), false);
+  for (const spec of [{ kind: 'last7' }, { kind: 'last30' }, { kind: 'all' }, { kind: 'custom', from: '2025-01-01', to: '2025-02-01' }]) {
+    assert.equal(isAwayFromToday(spec, TODAY), false, spec.kind);
+  }
 });

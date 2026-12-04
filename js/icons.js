@@ -21,6 +21,7 @@ const ICONS = {
   sync: ['M4 12a8 8 0 0 1 13.7-5.6L20 9', 'M20 4v5h-5', 'M20 12a8 8 0 0 1-13.7 5.6L4 15', 'M4 20v-5h5'],
   bolt: ['M13 3L5 14h6l-1 7l8-11h-6z'],
   'chevron-left': ['M15 6l-6 6l6 6'],
+  undo: ['M9 14l-4-4l4-4', 'M5 10h11a4 4 0 1 1 0 8h-1'],
   'chevron-right': ['M9 6l6 6l-6 6'],
   backspace: ['M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z', 'M12 9.5l5 5', 'M17 9.5l-5 5'],
   transfer: ['M4 8h14', 'M15 5l3 3l-3 3', 'M20 16H6', 'M9 13l-3 3l3 3'],
