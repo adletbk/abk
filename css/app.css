@@ -1188,3 +1188,6 @@ svg.icon { display: block; flex: none; }
 .spend-v.out { color: var(--expense); }
 .spend-v.in { color: var(--income); }
 .screen-spend .day { margin-top: 4px; }
+
+/* При вводе заметки цифровая клавиатура скрыта: кнопке «Сохранить» нужен свой отступ от категорий */
+.screen-add.typing > .btn-primary { margin-top: 16px; }
