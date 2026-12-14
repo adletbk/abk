@@ -1108,7 +1108,6 @@ svg.icon { display: block; flex: none; }
   backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.45);
 }
-.tabbar.with-add { right: calc(var(--safe-right) + 12px + 64px + 10px); }
 .tab {
   flex: 1; min-width: 0; height: 56px; border-radius: 28px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -1120,9 +1119,10 @@ svg.icon { display: block; flex: none; }
 .tab-dot { position: absolute; top: -2px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); border: 2px solid #262626; }
 .fab {
   position: fixed; z-index: 11;
-  right: calc(var(--safe-right) + 12px); bottom: max(12px, calc(var(--safe-bottom) - 8px));
+  /* Над правым краем панели: панель на всех вкладках одной ширины */
+  right: calc(var(--safe-right) + 12px); bottom: calc(max(12px, calc(var(--safe-bottom) - 8px)) + 64px + 12px);
   display: inline-flex; align-items: center; justify-content: center;
-  width: 64px; height: 64px; border-radius: 50%;
+  width: 60px; height: 60px; border-radius: 50%;
   background: rgba(250, 250, 250, 0.92); color: #000000;
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
@@ -1134,6 +1134,8 @@ svg.icon { display: block; flex: none; }
   .fab { background: #FAFAFA; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .with-tabs .screen, .with-tabs .screen-home { padding-bottom: calc(var(--safe-bottom) + 104px); }
+/* На «Операциях» последняя строка останавливается и над кнопкой «+» */
+.with-tabs .screen-home { padding-bottom: calc(var(--safe-bottom) + 176px); }
 .sync-indicator { display: none; align-items: center; justify-content: center; width: 32px; height: var(--tap); color: var(--text-2); }
 .syncing .sync-indicator { display: inline-flex; }
 .syncing .sync-indicator svg { animation: spin 1s linear infinite; }

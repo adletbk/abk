@@ -16,13 +16,13 @@ export function tabOf(hash) {
 }
 
 /**
- * Капсула вкладок из «стекла» и, на вкладке «Операции», круглая кнопка «+» справа от неё.
+ * Капсула вкладок из «стекла» одной ширины на всех вкладках и, на «Операциях», круглая кнопка «+» над её правым краем.
  * alert — красная точка на «Настройках» (ошибка синхронизации). Нажатие на текущую вкладку прокручивает экран наверх.
  * Возвращает список элементов для вставки в экран.
  */
 export function tabBar(ctx, current, { alert = null } = {}) {
   const withAdd = current.hash === '#/';
-  const bar = h('nav', { class: 'tabbar' + (withAdd ? ' with-add' : ''), 'aria-label': 'Разделы' }, TABS.map((tab) => {
+  const bar = h('nav', { class: 'tabbar', 'aria-label': 'Разделы' }, TABS.map((tab) => {
     const on = tab === current;
     const dot = tab.hash === '#/settings' && alert;
     return h('button', {
