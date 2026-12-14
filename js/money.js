@@ -81,3 +81,17 @@ export function amountToText(minor) {
   const frac = minor % 100;
   return frac ? `${whole},${String(frac).padStart(2, '0')}` : String(whole);
 }
+
+/**
+ * Короткая сумма для клетки календаря, без знака и валюты: до 10 000 целиком («8 740»),
+ * дальше тысячи («12,5к», «565к») и миллионы («1,2М»).
+ */
+export function shortAmount(minor) {
+  const value = Math.round(Math.abs(minor) / 100);
+  const oneDecimal = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+  if (value < 10000) return formatAmount(value * 100);
+  if (value < 99950) return `${oneDecimal(value / 1000)}к`;
+  if (value < 999500) return `${Math.round(value / 1000)}к`;
+  if (value < 9950000) return `${oneDecimal(value / 1e6)}М`;
+  return `${Math.round(value / 1e6)}М`;
+}

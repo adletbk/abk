@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatMoney, formatAmount, keypadReduce, parseAmount, amountToText } from '../js/money.js';
+import { formatMoney, formatAmount, keypadReduce, parseAmount, amountToText, shortAmount } from '../js/money.js';
 
 const NB = ' ';
 
@@ -88,4 +88,21 @@ test('parseMoneyInput: ввод суммы текстом (начальный о
   assert.equal(parseMoneyInput('abc'), null);
   assert.equal(parseMoneyInput('1,2,3'), null);
   assert.equal(parseMoneyInput('1,234'), null); // три знака после запятой — неоднозначно
+});
+
+test('shortAmount: целиком до 10 000, дальше тысячи и миллионы', () => {
+  const tenge = (v) => shortAmount(v * 100);
+  assert.equal(tenge(0), '0');
+  assert.equal(tenge(8740), '8 740');
+  assert.equal(shortAmount(-874000), '8 740', 'знак не показывается');
+  assert.equal(tenge(9999.4), '9 999');
+  assert.equal(tenge(10000), '10к');
+  assert.equal(tenge(12500), '12,5к');
+  assert.equal(tenge(99949), '99,9к');
+  assert.equal(tenge(99950), '100к');
+  assert.equal(tenge(565000), '565к');
+  assert.equal(tenge(999499), '999к');
+  assert.equal(tenge(999500), '1М');
+  assert.equal(tenge(1240000), '1,2М');
+  assert.equal(tenge(12400000), '12М');
 });

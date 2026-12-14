@@ -82,3 +82,23 @@ export function totalBalance(accounts, txs, currency = 'KZT') {
 export function excludedAccountIds(accounts) {
   return new Set(accounts.filter((a) => a.exclude_from_total && !a.deleted).map((a) => a.id));
 }
+
+/**
+ * Доход и расход по дням месяца «ГГГГ-ММ» или периода: Map «ГГГГ-ММ-ДД» → { income, expense }.
+ * Отбор как в monthSummary: без переводов, корректировок, удалённых и чужой валюты.
+ */
+export function dayTotals(txs, month, { currency = 'KZT', accountId = null, excludeAccounts = null } = {}) {
+  const range = rangeOf(month);
+  const days = new Map();
+  for (const tx of txs) {
+    if (tx.deleted || tx.currency !== currency || outside(tx, range) || isAdjustment(tx)) continue;
+    if (tx.type !== 'income' && tx.type !== 'expense') continue;
+    if (accountId && tx.account_id !== accountId) continue;
+    if (!accountId && excludeAccounts?.has(tx.account_id)) continue;
+    const day = dayKey(tx.date);
+    const total = days.get(day) ?? { income: 0, expense: 0 };
+    total[tx.type] += tx.amount;
+    days.set(day, total);
+  }
+  return days;
+}

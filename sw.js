@@ -4,7 +4,7 @@
 // приложение не увидит обновление. Список SHELL проверяется тестом tests/sw.test.js.
 // Данные пользователя лежат в IndexedDB и при смене версии кеша не затрагиваются.
 
-const VERSION = 'v34';
+const VERSION = 'v35';
 const CACHE = `finance-shell-${VERSION}`;
 
 const SHELL = [
@@ -26,6 +26,7 @@ const SHELL = [
   './js/inbox.js',
   './js/model.js',
   './js/money.js',
+  './js/notes.js',
   './js/parser.js',
   './js/period.js',
   './js/planned.js',
@@ -49,6 +50,7 @@ const SHELL = [
   './js/ui/screen.js',
   './js/ui/settings.js',
   './js/ui/sheet.js',
+  './js/ui/spend.js',
   './js/ui/sync.js',
   './js/ui/tabs.js',
   './js/ui/txrow.js',

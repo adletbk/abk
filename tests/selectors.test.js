@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthSummary, groupByDay, accountBalances, totalBalance } from '../js/selectors.js';
+import { monthSummary, groupByDay, accountBalances, totalBalance, dayTotals } from '../js/selectors.js';
 
 const base = {
   currency: 'KZT', type: 'expense', category_id: 'food', account_id: 'A', to_account_id: null,
@@ -78,4 +78,24 @@ test('excludeAccounts: операции скрытого счёта не вхо�
   // при выборе самого счёта его операции видны
   assert.equal(monthSummary(txs, '2026-11', { accountId: 'A', excludeAccounts }).income, 50000000);
   assert.equal(groupByDay(txs, '2026-11', { accountId: 'A', excludeAccounts }).length, 3);
+});
+
+test('dayTotals: доход и расход по дням без переводов, корректировок, удалённых и чужой валюты', () => {
+  const t = (id, date, amount, type = 'expense', extra = {}) => ({ ...base, id, date, amount, type, ...extra });
+  const list = [
+    t('a', '2026-12-03T09:00:00', 100000),
+    t('b', '2026-12-03T20:00:00', 50000),
+    t('c', '2026-12-03T12:00:00', 2000000, 'income'),
+    t('d', '2026-12-04T10:00:00', 70000, 'transfer', { to_account_id: 'B' }),
+    t('e', '2026-12-04T10:00:00', 30000, 'expense', { category_id: 'adjust-expense' }),
+    t('f', '2026-12-05T10:00:00', 30000, 'expense', { deleted: true }),
+    t('g', '2026-12-05T10:00:00', 30000, 'expense', { currency: 'USD' }),
+    t('h', '2026-11-30T10:00:00', 30000),
+    t('i', '2026-12-06T10:00:00', 40000, 'expense', { account_id: 'B' }),
+  ];
+  const all = dayTotals(list, '2026-12');
+  assert.deepEqual([...all.keys()].sort(), ['2026-12-03', '2026-12-06']);
+  assert.deepEqual(all.get('2026-12-03'), { income: 2000000, expense: 150000 });
+  assert.deepEqual([...dayTotals(list, '2026-12', { accountId: 'B' }).keys()], ['2026-12-06']);
+  assert.equal(dayTotals(list, '2026-12', { excludeAccounts: new Set(['B']) }).has('2026-12-06'), false);
 });

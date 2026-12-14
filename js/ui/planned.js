@@ -1,11 +1,12 @@
-// Календарь платежей: сетка месяца, платежи выбранного дня и месяца, редактор платежа.
+// Вкладка «Календарь». Платежи: сетка месяца, платежи выбранного дня и месяца, редактор платежа.
+// Траты — в spend.js; переключатель и таблетка месяца общие.
 import { h, clear, toast } from './dom.js';
 import { icon } from '../icons.js';
-import { screenHeader } from './screen.js';
+import { calendarHeader, monthPill, renderSpend, WEEKDAYS } from './spend.js';
 import { openSheet, pickSheet, confirmSheet } from './sheet.js';
 import { colorStrip, iconPicker } from './editors.js';
 import { formatMoney, amountToText, parseMoneyInput } from '../money.js';
-import { capitalize, dayShort, dayTitle, monthTitle, plural, shiftMonth, todayKey } from '../model.js';
+import { capitalize, dayShort, dayTitle, monthTitle, plural, todayKey } from '../model.js';
 import { diffDays } from '../period.js';
 import { CATEGORY_ICONS, PALETTE, orderedCategories } from '../catalog.js';
 import {
@@ -19,12 +20,12 @@ const untilText = (until) => {
   return `${capitalize(monthTitle(until, `${year}-01-01`))} ${year}`;
 };
 
-const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const FALLBACK = { icon: 'lu-calendar', color: '#737373' };
 const DAYS = ['день', 'дня', 'дней'];
 
 export async function renderPlanned(root, ctx) {
   const { db, state } = ctx;
+  if (state.calendarMode === 'spend') { await renderSpend(root, ctx); return; }
   const today = todayKey();
   const [payments, txs, categories, accounts] = await Promise.all([
     db.getAll('planned'), db.getAll('transactions'), db.getAll('categories'), db.getAll('accounts'),
@@ -136,16 +137,7 @@ export async function renderPlanned(root, ctx) {
     WEEKDAYS.map((name) => h('span', { class: 'plan-wd', text: name })),
     monthGrid(month).flat().map(cell));
 
-  const shift = (delta) => { state.planMonth = shiftMonth(month, delta); state.planDay = null; rerender(); };
-  const [year] = month.split('-');
-  const title = `${capitalize(monthTitle(month, `${year}-01-01`))} ${year}`;
-  const pill = h('div', { class: 'period' },
-    h('button', { type: 'button', 'aria-label': 'Предыдущий месяц', onClick: () => shift(-1) }, icon('chevron-left', 18)),
-    h('button', {
-      type: 'button', class: 'period-title', text: title, 'aria-label': `${title}. Вернуться к текущему месяцу`,
-      onClick: () => { state.planMonth = null; state.planDay = null; rerender(); },
-    }),
-    h('button', { type: 'button', 'aria-label': 'Следующий месяц', onClick: () => shift(1) }, icon('chevron-right', 18)));
+  const pill = monthPill(ctx, month, today);
 
   const stat = (label, value, cls = '') => h('div', { class: 'plan-stat' },
     h('span', { class: 'plan-stat-label', text: label }), h('span', { class: `plan-stat-value num ${cls}`, text: value }));
@@ -170,7 +162,7 @@ export async function renderPlanned(root, ctx) {
   }
 
   clear(root).append(h('div', { class: 'screen screen-planned' },
-    screenHeader(ctx, 'Календарь платежей', addButton, { back: false }),
+    ...calendarHeader(ctx, 'planned', addButton),
     h('div', { class: 'plan-period' }, pill),
     summary,
     sum.unknown > 0 && h('p', { class: 'note-text', text: `«+ ?» — ${sum.unknown} ${plural(sum.unknown, ['платёж', 'платежа', 'платежей'])} без суммы: она вводится при оплате.` }),

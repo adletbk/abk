@@ -1175,3 +1175,16 @@ svg.icon { display: block; flex: none; }
 .note-option b { color: var(--text); font-weight: 700; }
 .note-option span:last-child { color: var(--text); }
 
+/* Вкладка «Календарь»: переключатель и календарь трат */
+.cal-switch { display: flex; justify-content: center; }
+.cal-switch .seg button { min-width: 112px; color: var(--text-2); }
+.cal-switch .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.spend-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.spend-controls .acct { min-width: 0; }
+.plan-stat-value.income { color: var(--income); }
+.spend-day { gap: 1px; min-height: 50px; padding: 5px 0 3px; }
+.spend-day.future { color: var(--text-2); }
+.spend-v { font-size: 11px; font-weight: 600; line-height: 13px; letter-spacing: -0.2px; white-space: nowrap; }
+.spend-v.out { color: var(--expense); }
+.spend-v.in { color: var(--income); }
+.screen-spend .day { margin-top: 4px; }
