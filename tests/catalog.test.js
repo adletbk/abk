@@ -159,3 +159,21 @@ test('вкладки: адреса разделов и внутренние эк
   assert.equal(tabOf('#/settings').label, 'Настройки');
   for (const hash of ['#/add', '#/accounts', '#/category/x', '#/insights', '#/sync']) assert.equal(tabOf(hash), null, hash);
 });
+
+test('fabScroll: «+» прячется при прокрутке вниз и возвращается при прокрутке вверх', async () => {
+  const { fabScroll } = await import('../js/ui/tabs.js');
+  let s = { hidden: false, lastY: 0 };
+  s = fabScroll(s, 30);
+  assert.equal(s.hidden, false, 'в начале списка видна');
+  s = fabScroll(s, 200);
+  assert.equal(s.hidden, true, 'вниз — спрятана');
+  s = fabScroll(s, 197);
+  assert.equal(s.hidden, true, 'дрожание пальца не показывает');
+  assert.equal(s.lastY, 200, 'и не сдвигает точку отсчёта');
+  s = fabScroll(s, 150);
+  assert.equal(s.hidden, false, 'вверх — видна');
+  s = fabScroll(s, 400);
+  assert.equal(s.hidden, true);
+  s = fabScroll(s, -20);
+  assert.equal(s.hidden, false, 'оттяжка за верхний край — видна');
+});

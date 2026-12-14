@@ -34,3 +34,27 @@ export function tabBar(ctx, current, { alert = null } = {}) {
   const add = withAdd && h('button', { type: 'button', class: 'fab', 'aria-label': 'Добавить операцию', onClick: () => ctx.navigate('#/add') }, icon('plus', 28));
   return [bar, add].filter(Boolean);
 }
+
+// ---------- «+» прячется при прокрутке вниз ----------
+
+const SCROLL_TOP_ZONE = 40; // в начале списка кнопка видна всегда
+const SCROLL_JITTER = 6; // дрожание пальца не считается прокруткой
+
+/**
+ * Новое состояние кнопки «+» и позиция, от которой мерить следующий сдвиг.
+ * Вниз — спрятать, вверх — показать; мелкий сдвиг ничего не меняет.
+ */
+export function fabScroll({ hidden, lastY }, y) {
+  if (y <= SCROLL_TOP_ZONE) return { hidden: false, lastY: y };
+  if (Math.abs(y - lastY) < SCROLL_JITTER) return { hidden, lastY };
+  return { hidden: y > lastY, lastY: y };
+}
+
+/** Один обработчик прокрутки на всё приложение; кнопку «+» ищет заново, она пересоздаётся при перерисовке. */
+export function watchFabOnScroll(win = window) {
+  let state = { hidden: false, lastY: win.scrollY };
+  win.addEventListener('scroll', () => {
+    state = fabScroll(state, win.scrollY);
+    win.document.querySelector('.fab')?.classList.toggle('away', state.hidden);
+  }, { passive: true });
+}

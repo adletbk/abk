@@ -16,7 +16,7 @@ import { renderImport } from './ui/import.js';
 import { renderInsights, renderDay } from './ui/insights.js';
 import { renderPlanned } from './ui/planned.js';
 import { renderCategory } from './ui/category.js';
-import { tabBar, tabOf } from './ui/tabs.js';
+import { tabBar, tabOf, watchFabOnScroll } from './ui/tabs.js';
 
 const SCREENS = {
   analytics: renderAnalytics,
@@ -99,6 +99,7 @@ async function main() {
   await processInbox(db, { retry: upgraded > 0 }).catch((error) => console.warn('разбор входящих', error));
 
   window.addEventListener('hashchange', () => { window.scrollTo(0, 0); ctx.render(); });
+  watchFabOnScroll();
   await ctx.render();
 
   document.addEventListener('visibilitychange', () => {
