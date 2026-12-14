@@ -45,7 +45,22 @@ export function accountChip(ctx, { accounts, allAccounts, txs }) {
   const balances = accountBalances(allAccounts, txs);
   const account = accounts.find((a) => a.id === state.accountId) ?? null;
   const total = formatMoney(totalBalance(accounts, txs));
-  async function pick() {
+  const pick = () => pickAccount(ctx, { accounts, allAccounts, txs });
+  const badge = h('span', { class: 'acct-icon' }, icon(account?.icon || 'wallet', 18));
+  if (account?.color) badge.style.setProperty('background', account.color);
+  return h('button', { type: 'button', class: 'acct', onClick: pick },
+    badge,
+    h('span', { class: 'acct-text' },
+      h('span', { class: 'acct-name', text: account ? account.name : 'Все счета' }),
+      h('span', { class: 'acct-balance', text: account ? formatMoney(balances.get(account.id), account.currency) : total })));
+}
+
+/** Лист выбора счёта: записывает выбор в state.accountId и перерисовывает экран. */
+export async function pickAccount(ctx, { accounts, allAccounts, txs }) {
+  const { state } = ctx;
+  const balances = accountBalances(allAccounts, txs);
+  const total = formatMoney(totalBalance(accounts, txs));
+  {
     const picked = await pickSheet({
       title: 'Счёт', selected: state.accountId,
       items: [
@@ -58,11 +73,4 @@ export function accountChip(ctx, { accounts, allAccounts, txs }) {
     });
     if (picked) { state.accountId = picked.value; ctx.render(); }
   }
-  const badge = h('span', { class: 'acct-icon' }, icon(account?.icon || 'wallet', 18));
-  if (account?.color) badge.style.setProperty('background', account.color);
-  return h('button', { type: 'button', class: 'acct', onClick: pick },
-    badge,
-    h('span', { class: 'acct-text' },
-      h('span', { class: 'acct-name', text: account ? account.name : 'Все счета' }),
-      h('span', { class: 'acct-balance', text: account ? formatMoney(balances.get(account.id), account.currency) : total })));
 }

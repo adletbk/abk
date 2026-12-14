@@ -2,7 +2,7 @@
 import { h, clear } from './dom.js';
 import { icon } from '../icons.js';
 import { screenHeader } from './screen.js';
-import { accountChip, txRow } from './txrow.js';
+import { pickAccount, txRow } from './txrow.js';
 import { formatMoney, shortAmount } from '../money.js';
 import { capitalize, dayTitle, monthTitle, shiftMonth, todayKey } from '../model.js';
 import { monthGrid } from '../planned.js';
@@ -11,15 +11,21 @@ import { dayTotals, excludedAccountIds, groupByDay, monthSummary } from '../sele
 
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
-/** Шапка вкладки: заголовок, кнопка справа и переключатель «Платежи / Траты». */
-export function calendarHeader(ctx, mode, right) {
+/**
+ * Шапка вкладки: заголовок, кнопка справа и переключатель «Платежи / Траты».
+ * left — кнопка слева, sub — подпись под заголовком (выбранный счёт в календаре трат).
+ */
+export function calendarHeader(ctx, mode, right, { left = null, sub = null } = {}) {
   const choose = (value) => {
     if (value === mode) return;
     ctx.state.calendarMode = value;
     ctx.render();
   };
+  const head = screenHeader(ctx, 'Календарь', right, { back: false });
+  if (left) head.firstElementChild.replaceWith(left);
+  if (sub) head.querySelector('h1').replaceWith(h('div', { class: 'head-title' }, h('h1', { text: 'Календарь' }), h('span', { class: 'head-sub', text: sub })));
   return [
-    screenHeader(ctx, 'Календарь', right, { back: false }),
+    head,
     h('div', { class: 'cal-switch' },
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Что показывать' },
         [['planned', 'Платежи'], ['spend', 'Траты']].map(([value, label]) => h('button', {
@@ -104,9 +110,18 @@ export async function renderSpend(root, ctx) {
   }
 
   const addButton = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Добавить операцию', onClick: () => ctx.navigate('#/add') }, icon('plus'));
+  // Счёт — круглая кнопка слева в шапке, его название — под заголовком.
+  const account = accounts.find((a) => a.id === state.accountId) ?? null;
+  const accountName = account ? account.name : 'Все счета';
+  const badge = h('span', { class: 'acct-icon' }, icon(account?.icon || 'wallet', 18));
+  if (account?.color) badge.style.setProperty('background', account.color);
+  const accountButton = h('button', {
+    type: 'button', class: 'head-acct', 'aria-label': `Счёт: ${accountName}. Изменить`,
+    onClick: () => pickAccount(ctx, { accounts, allAccounts, txs }),
+  }, badge);
   clear(root).append(h('div', { class: 'screen screen-planned screen-spend' },
-    ...calendarHeader(ctx, 'spend', addButton),
-    h('div', { class: 'spend-controls' }, accountChip(ctx, { accounts, allAccounts, txs }), monthPill(ctx, month, today)),
+    ...calendarHeader(ctx, 'spend', addButton, { left: accountButton, sub: accountName }),
+    h('div', { class: 'plan-period' }, monthPill(ctx, month, today)),
     stats,
     grid,
     dayBlock));
