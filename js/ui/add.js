@@ -13,6 +13,7 @@ import { ACCOUNT_RANK } from '../parser.js';
 import { eventDate } from '../parser.js';
 import { revealDay } from '../period.js';
 import { markPlanned } from '../planned.js';
+import { noteIndex, noteMatch, suggestNotes } from '../notes.js';
 import {
   TYPE_LABELS, dayKey, dayShort, localIso, newTransaction, todayKey, validateTransaction,
 } from '../model.js';
@@ -238,11 +239,37 @@ export async function renderAdd(root, ctx, { id = null, templateId = null, inbox
   const note = h('input', {
     class: 'note', type: 'text', placeholder: 'Заметка', value: form.note, maxlength: '200',
     autocomplete: 'off', enterkeyhint: 'done', 'aria-label': 'Заметка',
-    onInput: () => { form.note = note.value; },
-    onFocus: () => screen.classList.add('typing'),
-    onBlur: () => screen.classList.remove('typing'),
+    onInput: () => { form.note = note.value; paintNotes(); },
+    onFocus: () => { screen.classList.add('typing'); paintNotes(); },
+    onBlur: () => { screen.classList.remove('typing'); suggest.hidden = true; },
     onKeydown: (event) => { if (event.key === 'Enter') note.blur(); },
   });
+
+  // Подсказки: ранее написанные заметки, где слово начинается с введённых букв, по алфавиту.
+  // Список лежит поверх суммы и не сдвигает экран. Категория не подставляется.
+  const suggest = h('div', { class: 'note-suggest', role: 'listbox', 'aria-label': 'Ранее написанные заметки', hidden: true });
+  let notes = null;
+  db.getAll('transactions').then((txs) => { notes = noteIndex(txs); }).catch((error) => console.warn('заметки', error));
+  function paintNotes() {
+    const found = notes && document.activeElement === note ? suggestNotes(notes, note.value) : [];
+    suggest.hidden = found.length === 0;
+    clear(suggest).append(...found.map((text) => {
+      const { start, end } = noteMatch(text, note.value);
+      return h('button', {
+        type: 'button', class: 'note-option', role: 'option', 'aria-label': `Заметка: ${text}`,
+        // Нажатие не должно снимать фокус с поля раньше, чем сработает выбор.
+        onPointerdown: (event) => event.preventDefault(),
+        onClick: () => {
+          note.value = text;
+          form.note = text;
+          suggest.hidden = true;
+          note.blur();
+        },
+      }, h('span', { text: text.slice(0, start) }), h('b', { text: text.slice(start, end) }), h('span', { text: text.slice(end) }));
+    }));
+    suggest.scrollTop = 0;
+  }
+  const noteBox = h('div', { class: 'note-box' }, suggest, note);
 
   // --- категории: лента с прокруткой; подкатегории идут сразу за родителем ---
   const cats = h('div', { class: 'cats', role: 'group', 'aria-label': 'Категория' });
@@ -370,7 +397,7 @@ export async function renderAdd(root, ctx, { id = null, templateId = null, inbox
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Закрыть', onClick: () => ctx.back() }, icon('close')),
       seg,
       h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Ещё действия', onClick: openMenu }, icon('more'))),
-    h('div', { class: 'add-body' }, amount, chips, note, cats),
+    h('div', { class: 'add-body' }, amount, chips, noteBox, cats),
     keypad,
     h('button', { type: 'button', class: 'btn-primary', text: 'Сохранить', onClick: save }));
 }
